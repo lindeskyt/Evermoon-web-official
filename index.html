@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVERMOON SMP — Komunitas Minecraft Bedrock Edition</title>
+  <meta name="description" content="Platform komunitas resmi EVERMOON SMP (Minecraft Bedrock Edition): EverNews, Pengumuman, Wealth Leaderboard, dan Komunitas." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-scene" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- ======================== NAVIGATION ======================== -->
+  <header class="site-header">
+    <nav class="navbar glass" aria-label="Navigasi Utama">
+      <a href="#home" class="brand" data-route="home">
+        <img src="assets/logo.png" alt="Logo Evermoon SMP" />
+        <span>EVERMOON</span>
+      </a>
+
+      <div class="nav-links" id="desktop-nav">
+        <button class="nav-link active" data-route="home" data-i18n="nav_home">Home</button>
+        <button class="nav-link" data-route="evernews" data-i18n="nav_news">EverNews</button>
+        <button class="nav-link" data-route="announcements" data-i18n="nav_ann">Announcement</button>
+        <button class="nav-link" data-route="leaderboard" data-i18n="nav_lb">Leaderboard</button>
+        <button class="nav-link" data-route="community" data-i18n="nav_comm">Community</button>
+        <button class="nav-link" data-route="admin-login" id="nav-admin-btn" data-i18n="nav_admin">Admin Login</button>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="open-search-btn" title="Cari konten" aria-label="Cari konten">🔎</button>
+        <button class="icon-btn" id="lang-toggle-btn" title="Ganti Bahasa" aria-label="Ganti Bahasa">ID</button>
+        <button class="icon-btn" id="theme-toggle-btn" title="Ganti Tema" aria-label="Ganti Tema">☀️</button>
+        <button class="icon-btn menu-toggle" id="menu-toggle-btn" title="Menu" aria-label="Buka menu">☰</button>
+      </div>
+    </nav>
+
+    <div class="mobile-drawer glass-strong" id="mobile-drawer">
+      <button class="nav-link active" data-route="home" data-i18n="nav_home">Home</button>
+      <button class="nav-link" data-route="evernews" data-i18n="nav_news">EverNews</button>
+      <button class="nav-link" data-route="announcements" data-i18n="nav_ann">Announcement</button>
+      <button class="nav-link" data-route="leaderboard" data-i18n="nav_lb">Leaderboard</button>
+      <button class="nav-link" data-route="community" data-i18n="nav_comm">Community</button>
+      <button class="nav-link" data-route="admin-login" id="mobile-admin-btn" data-i18n="nav_admin">Admin Login</button>
+    </div>
+  </header>
+
+  <!-- ======================== MAIN CONTENT ======================== -->
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero glass">
+        <div>
+          <span class="hero-badge">🌙 Minecraft Bedrock Edition Only</span>
+          <h1>
+            <span data-i18n="hero_title_1">Explore Beyond</span>
+            <span class="accent">The Moon.</span>
+          </h1>
+          <p data-i18n="hero_desc">
+            Pusat resmi komunitas EVERMOON SMP. Baca kabar EverNews terbaru, pantau pengumuman server, cek ranking kekayaan pemain, dan terhubung langsung dengan komunitas tanpa perlu registrasi akun member.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-route="evernews">📰 Lihat EverNews</button>
+            <button class="btn btn-secondary" data-route="leaderboard">🏆 Wealth Leaderboard</button>
+            <a class="btn btn-secondary" id="hero-wa-link" target="_blank" rel="noopener noreferrer">💬 Grup WhatsApp</a>
+          </div>
+        </div>
+        <div class="hero-media">
+          <img id="hero-mascot-img" class="hero-mascot" src="assets/mascot-lantern.png" alt="Maskot Evermoon SMP membawa lentera" />
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card glass">
+          <div class="stat-label">EverNews</div>
+          <div class="stat-value" id="stat-news-count">0</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-label">Announcement</div>
+          <div class="stat-value" id="stat-ann-count">0</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-label">Wealth Feed</div>
+          <div class="stat-value" id="stat-wealth-status">Standby</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-label">Platform</div>
+          <div class="stat-value">Bedrock</div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <div class="glass panel-card">
+          <div class="section-header" style="margin-bottom:0.9rem;">
+            <div>
+              <div class="section-eyebrow">Terbaru</div>
+              <h2 class="card-title" style="font-size:1.3rem;">EverNews</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-route="evernews">Semua →</button>
+          </div>
+          <div id="home-news-preview" style="display:flex;flex-direction:column;gap:0.7rem;"></div>
+        </div>
+
+        <div class="glass panel-card">
+          <div class="section-header" style="margin-bottom:0.9rem;">
+            <div>
+              <div class="section-eyebrow">Info Resmi</div>
+              <h2 class="card-title" style="font-size:1.3rem;">Announcement</h2>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-route="announcements">Semua →</button>
+          </div>
+          <div id="home-ann-preview" style="display:flex;flex-direction:column;gap:0.7rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVERNEWS VIEW -->
+    <section id="view-evernews" class="view">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Berita &amp; Update</div>
+          <h1 class="section-title">EverNews</h1>
+          <p class="section-sub">Kabar terbaru seputar pengembangan, event, panduan, dan cerita komunitas EVERMOON SMP.</p>
+        </div>
+      </div>
+      <div class="filter-bar" id="news-filters">
+        <button class="pill-btn active" data-cat="ALL">Semua</button>
+        <button class="pill-btn" data-cat="Update">Update</button>
+        <button class="pill-btn" data-cat="Event">Event</button>
+        <button class="pill-btn" data-cat="Komunitas">Komunitas</button>
+        <button class="pill-btn" data-cat="Panduan">Panduan</button>
+        <button class="pill-btn" data-cat="Server">Server</button>
+      </div>
+      <div class="card-grid" id="evernews-grid"></div>
+    </section>
+
+    <!-- ANNOUNCEMENTS VIEW -->
+    <section id="view-announcements" class="view">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Informasi Resmi Server</div>
+          <h1 class="section-title">Announcement</h1>
+          <p class="section-sub">Pantau jadwal maintenance, pembaruan server, event, informasi penting, dan perubahan peraturan.</p>
+        </div>
+      </div>
+      <div class="filter-bar" id="ann-filters">
+        <button class="pill-btn active" data-cat="ALL">Semua</button>
+        <button class="pill-btn" data-cat="Maintenance">Maintenance</button>
+        <button class="pill-btn" data-cat="Server Update">Server Update</button>
+        <button class="pill-btn" data-cat="Event">Event</button>
+        <button class="pill-btn" data-cat="Informasi penting">Informasi penting</button>
+        <button class="pill-btn" data-cat="Perubahan peraturan">Perubahan peraturan</button>
+      </div>
+      <div class="card-grid" id="announcements-grid"></div>
+    </section>
+
+    <!-- WEALTH LEADERBOARD VIEW -->
+    <section id="view-leaderboard" class="view">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Ekonomi Server Minecraft</div>
+          <h1 class="section-title">Wealth Leaderboard</h1>
+          <p class="section-sub">Ranking ini khusus menampilkan <strong>kekayaan asli pemain (Wealth)</strong> dari ekonomi server Minecraft Bedrock. Terpisah sepenuhnya dari Internal Points administrator.</p>
+        </div>
+      </div>
+
+      <div id="wealth-integration-banner" class="notice-box" style="display:none;"></div>
+
+      <div id="wealth-podium" class="podium-grid"></div>
+
+      <div class="glass panel-card">
+        <div class="filter-bar" style="justify-content:space-between;">
+          <input type="search" id="lb-search-input" class="input" placeholder="Cari nama pemain..." style="max-width:320px;" />
+          <span class="badge badge-navy" id="lb-updated-badge">Sumber: Ekonomi Server</span>
+        </div>
+
+        <div id="lb-content"></div>
+
+        <div class="pagination" id="lb-pagination" style="display:none;">
+          <span id="lb-page-info">Halaman 1 / 1</span>
+          <div style="display:flex;gap:0.45rem;">
+            <button class="btn btn-secondary btn-sm" id="lb-prev-btn">← Sebelumnya</button>
+            <button class="btn btn-secondary btn-sm" id="lb-next-btn">Berikutnya →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMUNITY VIEW -->
+    <section id="view-community" class="view">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Terhubung</div>
+          <h1 class="section-title">Community</h1>
+          <p class="section-sub">Bergabung ke grup resmi EVERMOON SMP dan cek informasi koneksi Minecraft Bedrock Edition.</p>
+        </div>
+      </div>
+
+      <div class="community-grid">
+        <div class="glass comm-card">
+          <span class="badge">WhatsApp Resmi</span>
+          <h2 class="card-title">Grup Komunitas Evermoon</h2>
+          <p class="card-desc" style="-webkit-line-clamp:unset;">Diskusi harian, cari teman main bareng, laporan bug, dan info event langsung dari staff Evermoon.</p>
+          <a id="comm-wa-link" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Gabung WhatsApp →</a>
+        </div>
+
+        <div class="glass comm-card">
+          <span class="badge badge-navy">Bedrock Edition Only</span>
+          <h2 class="card-title">Server Minecraft</h2>
+          <p class="card-desc" style="-webkit-line-clamp:unset;">Gunakan IP dan Port resmi di bawah ini pada Minecraft Bedrock Edition (Android, iOS, Windows).</p>
+          <div class="server-ip-box">
+            <span id="server-ip-text">Belum diatur di js/config.js</span>
+            <button class="btn btn-secondary btn-sm" id="copy-ip-btn">Salin</button>
+          </div>
+          <a id="bedrock-deeplink-btn" class="btn btn-secondary" style="display:none;">Buka di Minecraft Bedrock</a>
+        </div>
+
+        <div class="glass comm-card">
+          <img src="assets/mascot-wave.png" alt="Maskot Evermoon menyapa" style="width:92px;height:auto;" />
+          <h2 class="card-title">Evermoon AI Assistant</h2>
+          <p class="card-desc" style="-webkit-line-clamp:unset;">Tanya info dasar server, aturan, atau bantuan komunitas melalui tombol chat maskot di pojok kanan bawah.</p>
+          <button class="btn btn-secondary" id="open-chat-from-comm">Tanya Maskot →</button>
+        </div>
+      </div>
+
+      <div class="glass panel-card" style="margin-top:1.5rem;">
+        <div class="section-header" style="margin-bottom:0.9rem;">
+          <div>
+            <div class="section-eyebrow">Arsip &amp; Aktivitas</div>
+            <h2 class="card-title" style="font-size:1.25rem;">Artikel &amp; Acara Komunitas</h2>
+          </div>
+        </div>
+        <div class="card-grid" id="legacy-community-grid"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN LOGIN VIEW (NO MEMBER SIGNUP) -->
+    <section id="view-admin-login" class="view">
+      <div class="glass-strong login-shell">
+        <img src="assets/mascot-curious.png" alt="Maskot Login Admin" style="width:100px;margin:0 auto 0.8rem;" />
+        <span class="badge">Khusus Administrator</span>
+        <h1 class="section-title" style="margin:0.5rem 0 0.35rem;font-size:1.6rem;">Admin Login</h1>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin:0 0 1.4rem;">
+          Evermoon tidak menggunakan akun member. Login ini hanya untuk pengelola server.
+        </p>
+
+        <form id="admin-login-form">
+          <div class="form-group">
+            <label for="login-username">Username Admin</label>
+            <input type="text" id="login-username" class="input" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password Admin</label>
+            <input type="password" id="login-password" class="input" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;" id="login-submit-btn">
+            Masuk Dashboard
+          </button>
+          <div class="status-msg" id="admin-login-error"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD VIEW -->
+    <section id="view-admin" class="view">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Panel Pengelola</div>
+          <h1 class="section-title">Admin Dashboard</h1>
+          <p class="section-sub">Login sebagai <strong id="admin-user-label">-</strong>. Seluruh perubahan disimpan ke GitHub Repository melalui server-side Vercel.</p>
+        </div>
+        <button class="btn btn-danger btn-sm" id="admin-logout-btn">Logout</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="pill-btn active" data-admin-tab="news">📰 EverNews Manager</button>
+        <button class="pill-btn" data-admin-tab="announcements">📢 Announcement Manager</button>
+        <button class="pill-btn" data-admin-tab="points">⭐ Point Manager</button>
+        <button class="pill-btn" data-admin-tab="logs">📋 Audit Logs</button>
+        <button class="pill-btn" data-admin-tab="legacy">🗂️ Artikel &amp; Acara</button>
+      </div>
+
+      <!-- TAB: EVERNEWS MANAGER -->
+      <div class="admin-panel active" id="admin-panel-news">
+        <div class="glass panel-card">
+          <h2 class="card-title" style="margin-bottom:1rem;" id="news-form-heading">Buat EverNews Baru</h2>
+          <form id="admin-news-form" class="form-grid">
+            <input type="hidden" id="news-id" />
+            <div class="form-group full">
+              <label for="news-title">Judul Berita</label>
+              <input type="text" id="news-title" class="input" maxlength="160" required placeholder="Contoh: Pembaruan Musim Baru Evermoon SMP" />
+            </div>
+            <div class="form-group">
+              <label for="news-category">Kategori</label>
+              <select id="news-category" class="input">
+                <option value="Update">Update</option>
+                <option value="Event">Event</option>
+                <option value="Komunitas">Komunitas</option>
+                <option value="Panduan">Panduan</option>
+                <option value="Server">Server</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="news-date">Tanggal Publikasi</label>
+              <input type="date" id="news-date" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="news-status">Status Publikasi</label>
+              <select id="news-status" class="input">
+                <option value="draft">Draft (Disembunyikan)</option>
+                <option value="published">Published (Tampil Publik)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="news-image-url">URL / Path Gambar (otomatis terisi saat upload)</label>
+              <input type="text" id="news-image-url" class="input" placeholder="Upload gambar di bawah atau tempel https://..." />
+            </div>
+            <div class="form-group full">
+              <label>Upload Gambar EverNews (JPG, PNG, WebP — maks. 3 MB)</label>
+              <div class="upload-box">
+                <input type="file" id="news-image-file" accept="image/jpeg,image/png,image/webp" />
+                <img id="news-image-preview" class="upload-preview" style="display:none;" alt="Preview gambar berita" />
+                <div class="progress-track" id="news-upload-progress"><div class="progress-fill"></div></div>
+                <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="news-upload-btn">Upload ke GitHub</button>
+                  <span id="news-upload-status" class="status-msg" style="margin:0;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label for="news-desc">Deskripsi Singkat</label>
+              <textarea id="news-desc" class="input" maxlength="400" required placeholder="Ringkasan yang muncul di kartu berita..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="news-content">Isi Lengkap Berita</label>
+              <textarea id="news-content" class="input" style="min-height:140px;" maxlength="4000" placeholder="Tulis isi lengkap berita di sini..."></textarea>
+            </div>
+            <div class="form-group full" style="flex-direction:row;gap:0.65rem;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary" id="news-save-btn">Simpan EverNews</button>
+              <button type="button" class="btn btn-secondary" id="news-reset-btn">Reset Form</button>
+            </div>
+          </form>
+          <div class="status-msg" id="news-admin-status"></div>
+        </div>
+
+        <div class="glass panel-card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>Tanggal</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-news-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: ANNOUNCEMENT MANAGER -->
+      <div class="admin-panel" id="admin-panel-announcements">
+        <div class="glass panel-card">
+          <h2 class="card-title" style="margin-bottom:1rem;" id="ann-form-heading">Buat Announcement Baru</h2>
+          <form id="admin-ann-form" class="form-grid">
+            <input type="hidden" id="ann-id" />
+            <div class="form-group full">
+              <label for="ann-title">Judul Pengumuman</label>
+              <input type="text" id="ann-title" class="input" maxlength="160" required placeholder="Contoh: Jadwal Maintenance Mingguan" />
+            </div>
+            <div class="form-group">
+              <label for="ann-category">Kategori</label>
+              <select id="ann-category" class="input">
+                <option value="Maintenance">Maintenance</option>
+                <option value="Server Update">Server Update</option>
+                <option value="Event">Event</option>
+                <option value="Informasi penting">Informasi penting</option>
+                <option value="Perubahan peraturan">Perubahan peraturan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ann-date">Tanggal</label>
+              <input type="date" id="ann-date" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="ann-status">Status Publikasi</label>
+              <select id="ann-status" class="input">
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ann-image-url">URL / Path Gambar</label>
+              <input type="text" id="ann-image-url" class="input" placeholder="Upload gambar di bawah atau tempel https://..." />
+            </div>
+            <div class="form-group full">
+              <label>Upload Gambar Pengumuman (JPG, PNG, WebP — maks. 3 MB)</label>
+              <div class="upload-box">
+                <input type="file" id="ann-image-file" accept="image/jpeg,image/png,image/webp" />
+                <img id="ann-image-preview" class="upload-preview" style="display:none;" alt="Preview gambar pengumuman" />
+                <div class="progress-track" id="ann-upload-progress"><div class="progress-fill"></div></div>
+                <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="ann-upload-btn">Upload ke GitHub</button>
+                  <span id="ann-upload-status" class="status-msg" style="margin:0;"></span>
+                </div>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label for="ann-desc">Deskripsi Singkat</label>
+              <textarea id="ann-desc" class="input" maxlength="400" required placeholder="Ringkasan pengumuman..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="ann-content">Detail Lengkap</label>
+              <textarea id="ann-content" class="input" style="min-height:140px;" maxlength="4000" placeholder="Rincian waktu, aturan, atau catatan penting..."></textarea>
+            </div>
+            <div class="form-group full" style="flex-direction:row;gap:0.65rem;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary" id="ann-save-btn">Simpan Announcement</button>
+              <button type="button" class="btn btn-secondary" id="ann-reset-btn">Reset Form</button>
+            </div>
+          </form>
+          <div class="status-msg" id="ann-admin-status"></div>
+        </div>
+
+        <div class="glass panel-card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>Tanggal</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-ann-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: POINT MANAGER (INTERNAL POINTS) -->
+      <div class="admin-panel" id="admin-panel-points">
+        <div class="notice-box">
+          <strong>Pemisahan Data:</strong> Poin yang Anda kelola di sini adalah <strong>Internal Points</strong> (disimpan di <code>data/leaderboard.json → internalPoints</code>). Data ini <strong>tidak dicampur</strong> ke Wealth Leaderboard publik yang khusus berasal dari ekonomi server Minecraft.
+        </div>
+
+        <div class="glass panel-card">
+          <h2 class="card-title" style="margin-bottom:1rem;">Tambah / Kurangi Internal Points</h2>
+          <form id="admin-point-form" class="form-grid">
+            <div class="form-group">
+              <label for="pt-player">Nama Pemain</label>
+              <input type="text" id="pt-player" class="input" required maxlength="32" placeholder="Contoh: Player123" />
+            </div>
+            <div class="form-group">
+              <label for="pt-action">Aksi</label>
+              <select id="pt-action" class="input">
+                <option value="add">Tambah poin (+)</option>
+                <option value="subtract">Kurangi poin (-)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pt-amount">Jumlah Poin</label>
+              <input type="number" id="pt-amount" class="input" min="1" max="1000000" required placeholder="500" />
+            </div>
+            <div class="form-group">
+              <label for="pt-reason">Alasan Perubahan (Wajib)</label>
+              <input type="text" id="pt-reason" class="input" required maxlength="240" placeholder="Pemenang event Evermoon" />
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-primary">Lanjutkan ke Konfirmasi</button>
+            </div>
+          </form>
+          <div class="status-msg" id="pt-admin-status"></div>
+        </div>
+
+        <div class="glass panel-card table-wrap">
+          <div class="filter-bar" style="justify-content:space-between;">
+            <h3 class="card-title">Daftar Total Internal Points Pemain</h3>
+            <input type="search" id="pt-search-input" class="input" placeholder="Cari pemain..." style="max-width:260px;" />
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Pemain</th>
+                <th>Total Poin</th>
+                <th>Alasan Terakhir</th>
+                <th>Diperbarui</th>
+              </tr>
+            </thead>
+            <tbody id="admin-points-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: AUDIT LOGS -->
+      <div class="admin-panel" id="admin-panel-logs">
+        <div class="glass panel-card table-wrap">
+          <div class="filter-bar" style="justify-content:space-between;">
+            <h2 class="card-title">Audit Logs Perubahan Poin</h2>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <select id="log-action-filter" class="input" style="width:auto;">
+                <option value="">Semua Aksi</option>
+                <option value="add">Tambah (+)</option>
+                <option value="subtract">Kurangi (-)</option>
+              </select>
+              <input type="search" id="log-search-input" class="input" placeholder="Cari pemain/alasan..." style="width:220px;" />
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Pemain</th>
+                <th>Aksi</th>
+                <th>Perubahan</th>
+                <th>Alasan</th>
+                <th>Admin</th>
+              </tr>
+            </thead>
+            <tbody id="admin-logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: LEGACY ARTICLES & EVENTS -->
+      <div class="admin-panel" id="admin-panel-legacy">
+        <div class="glass panel-card">
+          <h2 class="card-title" style="margin-bottom:0.8rem;">Konten Lama (Artikel &amp; Acara)</h2>
+          <p style="color:var(--text-muted);font-size:0.88rem;margin:0 0 1rem;">Disimpan di <code>data/content.json</code> agar seluruh fitur dan arsip lama Evermoon tetap aman.</p>
+          <form id="admin-legacy-form" class="form-grid">
+            <div class="form-group">
+              <label for="leg-type">Jenis</label>
+              <select id="leg-type" class="input">
+                <option value="articles">Artikel</option>
+                <option value="events">Acara</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="leg-date">Tanggal</label>
+              <input type="date" id="leg-date" class="input" required />
+            </div>
+            <div class="form-group full">
+              <label for="leg-title">Judul</label>
+              <input type="text" id="leg-title" class="input" required maxlength="160" />
+            </div>
+            <div class="form-group full">
+              <label for="leg-summary">Ringkasan</label>
+              <textarea id="leg-summary" class="input" required maxlength="600"></textarea>
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-primary">Simpan ke content.json</button>
+            </div>
+          </form>
+          <div class="status-msg" id="leg-admin-status"></div>
+        </div>
+        <div class="glass panel-card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jenis</th>
+                <th>Judul</th>
+                <th>Tanggal</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-legacy-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 404 VIEW -->
+    <section id="view-notfound" class="view">
+      <div class="glass empty-state">
+        <img src="assets/mascot-curious.png" alt="Maskot bingung" />
+        <h1>Halaman Tidak Ditemukan</h1>
+        <p>Tautan yang kamu tuju tidak tersedia. Kembali ke beranda untuk menjelajahi Evermoon SMP.</p>
+        <button class="btn btn-primary" data-route="home" style="margin-top:1rem;">Kembali ke Beranda</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2027 <strong>EVERMOON SMP</strong> — Minecraft Bedrock Edition Only.</span>
+      <div style="display:flex;gap:1rem;">
+        <a href="#community" data-route="community">Community</a>
+        <a href="#leaderboard" data-route="leaderboard">Leaderboard</a>
+        <a href="#admin-login" data-route="admin-login">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================== MODALS ======================== -->
+  <!-- Global Search Modal -->
+  <div class="modal-backdrop" id="search-modal">
+    <div class="modal-card glass-strong">
+      <button class="icon-btn modal-close" id="close-search-btn" aria-label="Tutup">✕</button>
+      <h2 class="card-title" style="margin-bottom:0.85rem;">Cari EverNews &amp; Announcement</h2>
+      <input type="search" id="search-input" class="input" placeholder="Ketik kata kunci judul atau deskripsi..." />
+      <div id="search-results" style="display:flex;flex-direction:column;gap:0.6rem;margin-top:1rem;"></div>
+    </div>
+  </div>
+
+  <!-- Detail Reader Modal -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="modal-card glass-strong">
+      <button class="icon-btn modal-close" id="close-detail-btn" aria-label="Tutup">✕</button>
+      <img id="detail-img" class="modal-hero-img" style="display:none;" alt="Gambar konten" />
+      <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.6rem;">
+        <span class="badge" id="detail-category">Kategori</span>
+        <span style="font-size:0.82rem;color:var(--text-soft);" id="detail-date">-</span>
+      </div>
+      <h2 id="detail-title" style="margin:0 0 0.75rem;">-</h2>
+      <p id="detail-body" style="white-space:pre-wrap;color:var(--text-muted);margin:0;"></p>
+    </div>
+  </div>
+
+  <!-- Point Confirmation Modal -->
+  <div class="modal-backdrop" id="confirm-point-modal">
+    <div class="modal-card glass-strong" style="max-width:460px;">
+      <h2 class="card-title" style="margin-bottom:0.6rem;">Konfirmasi Perubahan Poin</h2>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin:0 0 1rem;">Pastikan data berikut benar sebelum dicatat permanen ke Audit Logs di GitHub.</p>
+      <div class="glass" style="padding:1rem;border-radius:12px;margin-bottom:1.1rem;font-size:0.92rem;line-height:1.7;" id="confirm-point-summary"></div>
+      <div style="display:flex;gap:0.6rem;justify-content:flex-end;">
+        <button class="btn btn-secondary" id="cancel-point-btn">Batal</button>
+        <button class="btn btn-primary" id="execute-point-btn">Ya, Simpan &amp; Catat Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating AI Mascot Chat -->
+  <button class="chat-fab" id="chat-fab" aria-label="Buka chat Evermoon AI">
+    <img src="assets/mascot-lantern.png" alt="Maskot Evermoon AI" />
+    <span>Evermoon AI</span>
+  </button>
+
+  <div class="chat-panel glass-strong" id="chat-panel">
+    <div class="chat-head">
+      <strong>🌙 Evermoon AI</strong>
+      <button class="icon-btn" id="chat-close-btn" style="width:30px;height:30px;" aria-label="Tutup chat">✕</button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-bubble bot">Halo petualang! Ada yang bisa aku bantu soal EVERMOON SMP (Bedrock Edition)?</div>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <input type="text" id="chat-input" class="input" placeholder="Tulis pertanyaan..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
